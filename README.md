@@ -1,12 +1,10 @@
-# 📚 arXiv Paper Category Classifier
+# Paper Category Classifier
 
 > A hybrid ML + AI system that classifies scientific papers by subject area using TF-IDF + LinearSVC, with AI-generated explanations powered by Groq (free).
 
-![Main Page](screenshots/main.png)
-
 ---
 
-## 🎯 Overview
+## Overview
 
 This project automatically classifies scientific papers from the [arXiv dataset](https://www.kaggle.com/datasets/Cornell-University/arxiv) into subject categories (Computer Science, Astrophysics, Mathematics, etc.) based on their title and abstract.
 
@@ -17,18 +15,24 @@ This project automatically classifies scientific papers from the [arXiv dataset]
 
 ---
 
-## 📊 Results
+## Results
 
 | Model | Accuracy | F1 Macro |
 |-------|----------|----------|
-| Logistic Regression *(baseline)* | ~87% | ~0.76 |
-| **LinearSVC *(improved)*** | **~87%** | **~0.76** |
+| Logistic Regression *(baseline)* | 86.78% | 0.7381 |
+| **LinearSVC *(improved)*** | **87.37%** | **0.7585** |
 
-The models perform nearly identically — confirming that TF-IDF text classification is inherently a linear problem. The key difference is that **weighted F1 = 0.87**, showing strong performance on high-volume categories. Rare categories (Statistics, Nonlinear Sciences) score lower simply due to limited training data.
+LinearSVC outperforms the baseline on both metrics. The macro F1 of 0.76 is pulled down by rare categories — Statistics (298 test samples) and Nonlinear Sciences (473) — which simply lack enough training data. The weighted F1 of 0.87 better reflects real-world performance, as it accounts for category frequency. Categories with rich vocabularies like Astrophysics (0.95) and Mathematics (0.92) score highest.
+
+### Model Comparison
+![Model Comparison](screenshots/model_comparison.png)
+
+### Confusion Matrix
+![Confusion Matrix](screenshots/cm_linearsvc.png)
 
 ---
 
-## 🖥️ App Screenshots
+## App Screenshots
 
 ### Classification Result
 ![Classification](screenshots/result.png)
@@ -38,13 +42,13 @@ The models perform nearly identically — confirming that TF-IDF text classifica
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/arxiv-classifier.git
-cd arxiv-classifier
+git clone https://github.com/dseitj/scientific-paper-classifier.git
+cd scientific-paper-classifier
 pip install -r requirements.txt
 ```
 
@@ -57,7 +61,7 @@ models/
 └── label_encoder.pkl
 ```
 
-Train them yourself by running the notebook — see [Notebook](#-notebook) section below.
+Train them yourself by running the notebook — see the [Notebook](#notebook) section below.
 
 ### 3. Run the app
 
@@ -73,30 +77,9 @@ Get a free Groq API key at [console.groq.com](https://console.groq.com) — no c
 
 ---
 
-## 🗂️ Project Structure
+## Notebook
 
-```
-arxiv-classifier/
-│
-├── app.py                  # Streamlit web app
-├── requirements.txt        # Python dependencies
-├── README.md
-│
-├── models/
-│   ├── pipeline.pkl        # trained TF-IDF + LinearSVC pipeline
-│   └── label_encoder.pkl   # label encoder for categories
-│
-├── notebooks/
-│   └── analysis.ipynb      # full EDA + model training
-│
-└── screenshots/            # app screenshots
-```
-
----
-
-## 📓 Notebook
-
-The notebook (`notebooks/analysis.ipynb`) covers:
+The notebook (`analysis.ipynb`) covers:
 
 | Section | Description |
 |---------|-------------|
@@ -113,7 +96,7 @@ The notebook (`notebooks/analysis.ipynb`) covers:
 
 ---
 
-## 🧠 Technical Details
+## Technical Details
 
 ### Text Preprocessing
 - Lowercase normalization
@@ -127,15 +110,12 @@ The notebook (`notebooks/analysis.ipynb`) covers:
 - `sublinear_tf = True` — log normalization
 - `min_df = 3` — ignore very rare terms
 
-### Why LinearSVC over XGBoost?
-TF-IDF produces high-dimensional sparse features where each term is already a strong linear signal. LinearSVC is specifically designed for this — it finds optimal hyperplanes in sparse space efficiently. XGBoost is built for dense tabular data with feature interactions, making it slower and less accurate here.
-
-### Why LinearSVC ≈ Logistic Regression?
-Both are linear classifiers operating on the same TF-IDF features. This confirms that bag-of-words classification is a linear problem — domain vocabulary alone is sufficient to separate categories.
+### Why LinearSVC over Logistic Regression?
+Both are linear classifiers, but LinearSVC optimizes a different objective — it maximizes the margin between classes rather than minimizing log-loss. On high-dimensional sparse text data this gives LinearSVC a small but consistent edge, especially for categories that sit close to decision boundaries. It is also significantly faster to train at scale, making it the standard choice for text classification in production.
 
 ---
 
-## 🤖 AI Component
+## AI Component
 
 The app uses **Groq's LLM API** (llama-3.3-70b-versatile) to generate:
 1. Plain-language summary (2-3 sentences for non-experts)
@@ -146,7 +126,7 @@ Groq was chosen over OpenAI for its **free tier** and **faster inference speed**
 
 ---
 
-## 📁 Dataset
+## Dataset
 
 - **Source:** [arXiv Dataset on Kaggle](https://www.kaggle.com/datasets/Cornell-University/arxiv) by Cornell University
 - **Size:** 1.7M+ papers, ~4GB JSON
@@ -155,28 +135,29 @@ Groq was chosen over OpenAI for its **free tier** and **faster inference speed**
 
 ---
 
-## 📈 Potential Improvements
+## Potential Improvements
 
 - Use **SciBERT** embeddings instead of TF-IDF for semantic understanding
 - Fine-tune a pre-trained model on arXiv categories
-- Deploy to Streamlit Cloud for public access
 - Collect more data for rare categories (Statistics, Nonlinear Sciences)
 - Multi-label classification — papers often belong to multiple categories
 
 ---
 
-## 🌐 Deployment
+## Deployment
 
-Live demo: [your-app.streamlit.app](#)
+Live demo: [scientific-paper-classifier.streamlit.app](https://scientific-paper-classifier-heykx3wapeediuun3zidtd.streamlit.app/)
 
 Deployed on [Streamlit Cloud](https://streamlit.io/cloud) — free hosting directly from GitHub.
 
 ---
 
-## 📄 License
+## License
 
-MIT License — free to use and modify.
+MIT License — © DANIYA SEITZHAPAROVA
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, and to permit persons to whom the software is furnished to do so.
 
 ---
 
-*Final project for Data Science & AI Course*
+*Final project for AlphaEdu Data Science & AI Course*

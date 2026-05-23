@@ -7,7 +7,7 @@ import requests
 
 st.set_page_config(
     page_title="Scientific Paper Classifier",
-    page_icon="📚",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -252,10 +252,16 @@ with st.sidebar:
     st.divider()
     st.markdown("## Quick Examples")
     st.markdown("Click to auto-fill the form:")
-    selected_example = None
+
+    if 'title' not in st.session_state:
+        st.session_state.title = ''
+    if 'abstract' not in st.session_state:
+        st.session_state.abstract = ''
+
     for label, text in EXAMPLE_ABSTRACTS.items():
         if st.button(label, use_container_width=True):
-            selected_example = (label.split(' ', 1)[1], text)
+            st.session_state.title    = label.split(' ', 1)[1]
+            st.session_state.abstract = text
 
     st.divider()
     st.markdown("## Model Info")
@@ -304,10 +310,6 @@ if 'title' not in st.session_state:
 if 'abstract' not in st.session_state:
     st.session_state.abstract = ''
 
-if selected_example:
-    st.session_state.title    = selected_example[0]
-    st.session_state.abstract = selected_example[1]
-
 col_left, col_right = st.columns([1, 1], gap="large")
 
 with col_left:
@@ -315,14 +317,12 @@ with col_left:
         "Paper Title",
         value=st.session_state.title,
         placeholder="Enter the paper title...",
-        key="title_input"
     )
     abstract_input = st.text_area(
         "Abstract",
         value=st.session_state.abstract,
         placeholder="Paste the paper abstract here...",
         height=220,
-        key="abstract_input"
     )
     classify_btn = st.button("Classify Paper", use_container_width=True)
 
